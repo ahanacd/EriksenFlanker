@@ -1,54 +1,80 @@
 # Attentional Control & Conflict Processing in an Online Eriksen Flanker Task
 
-**Author:** Ahana Chanda (BA English Hons. & Statistics Minor, Visva-Bharati University)  
-**Platform & Stack:** PsyToolkit (Experiment Design) • Python (`pandas`, `scipy`, `statsmodels`, `matplotlib`, `seaborn`)  
-**Status:** Completed Empirical Pilot Study (December 2026)
+An end-to-end, reproducible computational cognitive science project investigating visual selective attention, executive conflict resolution, and post-error cognitive control using an online **Eriksen Flanker task** built in **PsyToolkit** and analyzed in **Python**.
 
 ---
 
-## 1. Project Overview
-This repository contains the reproducible Python analysis pipeline, pre-specified Statistical Analysis Plan, anonymized datasets, and publication-grade figures for an independent empirical study investigating visual selective attention, response conflict, and cognitive control using the **Eriksen Flanker Paradigm**.
+## 1. Overview & Motivation
+In the classic Eriksen Flanker paradigm, participants identify the direction of a central target arrow (`→` or `←`) surrounded by four distracting flanker arrows. When flankers point in the opposite direction (**Incongruent**: `>><>>`, `<<><<`), competing motor responses slow reaction times (RT) and increase errors compared to matching flankers (**Congruent**: `>>>>>`, `<<<<<`).
 
-Participants identified the direction of a central target arrow (`→` or `←`) flanked by either **congruent** distractors (`→→→→→`, `←←←←←`) or **incongruent** distractors (`→→←→→`, `←←→←←`) across 100 main experimental trials.
-
----
-
-## 2. Research Hypotheses
-* **H₁ (Flanker Congruency Effect):** Incongruent trials will elicit significantly slower reaction times (RT) and higher error rates than congruent trials.
-* **H₂ (Post-Error Slowing):** Correct responses immediately following an error trial will exhibit compensatory slowing compared to post-correct trials.
-* **H₃ (Speed–Accuracy Relationship):** Individual differences in overall response speed will correlate positively with incongruent trial accuracy.
+This independent undergraduate project demonstrates established cognitive control effects using a pre-specified statistical analysis plan, trial-level mixed-effects modeling, joint speed–accuracy efficiency metrics, and distributional sensitivity checks.
 
 ---
 
-## 3. Recruitment Funnel & Data Cleaning
-All data processing followed our **pre-specified Statistical Analysis Plan** (finalized prior to data inspection):
-
-| Processing Stage | Count | Retention / Exclusion Criteria |
-| :--- | :---: | :--- |
-| **1. Total Study Link Accesses** | 105 | 88 mobile/tablet, 15 laptop/desktop, 2 exited on consent |
-| **2. Initiated Desktop Flanker Task** | 11 | 100 main experimental trials logged per session |
-| **3. Active Responders (> 0% Acc)** | 10 | Excluded 1 session with 0% valid keystrokes |
-| **4. Final Clean Sample (≥ 80% Acc)** | **9** | Excluded 1 low-accuracy session (69% accuracy); **900 trials** retained |
-
-* **Trial-Level Trimming:** Incorrect trials were separated for error-rate calculation and post-error tagging; correct responses outside `150 ms – 1500 ms` were trimmed prior to RT modeling.
+## 2. Experimental Design & Recruitment Audit
+* **Platform & Ethics:** Implemented in **PsyToolkit** (`flanker_arrows` + `survey.txt`) with an 18+ informed consent screen and strict anonymization (no names, emails, or IP addresses collected).
+* **Task Structure:** 100 randomized main trials per participant (`A` = Left, `L` = Right; 2,000 ms response deadline).
+* **Hardware Routing & Data Hygiene:** To eliminate touchscreen vs. physical keyboard timing confounds, conditional branching routed mobile/tablet visitors away from the keyboard task:
+  * **105 total link accesses:** 88 Mobile/Tablet (routed out), 2 exited at consent, 15 Laptop/Desktop.
+  * **11 completed desktop sessions** (1,100 total trials).
+  * **9 clean participants** (900 total trials; **850 trimmed correct RT trials** within 150–1500 ms) retained after applying a pre-specified **≥ 80% overall accuracy** criterion (excluding 1 non-responder at 0% accuracy and 1 low-accuracy session at 69%).
 
 ---
 
-## 4. Statistical Pipeline & Key Findings
-* **Distributional Diagnostics & H₁:** Paired-samples *t*-tests, non-parametric Wilcoxon signed-rank robustness checks, Cohen's *d*z, and 10,000-iteration bootstrapped 95% confidence intervals confirmed a robust within-subject congruency slowdown across all 9 clean participants.
-* **Trial-Level Linear Mixed-Effects Models (LMM):** Random-intercept models (`RT ~ Condition + Trial_Index + (1 | Participant)`) estimated across both raw RT (ms) and log-transformed RT (`log(RT)`).
-* **Secondary Cognitive Control Metrics (H₂ & H₃):** Evaluated post-error slowing (+147.19 ms, Wilcoxon *p* = .0195) and inter-individual speed–accuracy trade-offs (*r* = 0.25, *p* = .51).
+## 3. Key Statistical Findings
+
+### Primary Hypothesis (H1): Flanker Congruency Effect & Joint Efficiency
+
+| Metric | Congruent Mean (SD) | Incongruent Mean (SD) | Conflict Cost (Δ) | Paired *t* (df=8) | *p*-value | Effect Size (*d*_z) | Wilcoxon *p* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Correct RT (ms)** | 480.62 (88.07) | 545.93 (111.72) | **+65.31 ms** | 4.1116 | **0.0034** | **1.3705** | **0.0039** |
+| **Error Rate (%)** | 3.78% (3.23) | 7.11% (5.11) | **+3.33%** | 1.6222 | 0.1434 | 0.5407 | — |
+| **Inverse Efficiency (IES)** | 498.77 (86.25) | 588.04 (117.41) | **+89.27 ms** | 3.6892 | **0.0061** | **1.2297** | **0.0117** |
+
+* **Bootstrap 95% CI (10,000 iterations):** `[+36.92 ms, +95.31 ms]`, with **9/9 participants** showing slower mean RTs on incongruent trials.
+* **RT Trimming Sensitivity:** The congruency effect remained stable across the pre-specified 150–1500 ms window (850 trials), untrimmed correct trials (851 trials), and within-participant ±2.5 SD outlier cutoffs.
+
+### Trial-Level Mixed-Effects Models & Gamma Sensitivity Check (N = 850 Trials)
+
+| Model Specification | Congruency Estimate (β₁) | SE | *z*-stat | *p*-value | Fit / Scale Interpretation |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Primary: Log-RT LMM** | **+0.125** | 0.015 | 8.334 | **< 0.001** | AIC = -120.13, BIC = -96.40 |
+| **Reference: Raw-RT LMM** | **+66.41 ms** | 9.557 | 6.949 | **< 0.001** | AIC = 10846.50, BIC = 10870.22 |
+| **Sensitivity: Gamma (Log Link)** | **+0.1295** | 0.026 | 4.901 | **< 0.001** | exp(β₁) = **1.1383** (**+13.83% RT**) |
+
+### Exploratory Secondary Analyses (H2 & H3)
+* **Post-Error Slowing (H2):** Correct trials immediately following an error (M = 649.29 ms) were slower than post-correct trials (M = 502.10 ms), showing a **+147.19 ms** slowing (*t*(8) = 2.1533, *p* = 0.0635, *d*_z = 0.7178; Wilcoxon *p* = 0.0195).
+* **Speed–Accuracy Correlation (H3):** Weak, non-significant correlation between overall RT and incongruent accuracy (*r* = 0.2519, *p* = 0.5131; Spearman ρ = 0.1646, *p* = 0.6721), ruling out speed–accuracy trade-off confounding.
 
 ---
 
-## 5. Repository Structure
-* `README.md` — Project overview, statistical pipeline summary, and reproduction guide
-* `Eriksen Flanker.ipynb` — End-to-end Google Colab / Jupyter analysis pipeline
-* `anonymized_clean_trials.csv` — Trial-level cleaned dataset (*N* = 9; 900 trials)
-* `anonymized_participant_summary.csv` — Participant-level mean RTs & error rates
-* `Figure0_Recruitment_Funnel.png` & `Figure0A` / `Figure0B` — Device breakdown and participant retention funnel
-* `Flanker_Analysis_Figures.png` & `Figure1`–`Figure3` — Combined and standalone 300-DPI behavioral figures
-* `Statistical_Analysis_Plan.pdf` — Pre-specified analysis plan
+## 4. Repository Structure
+
+```text
+├── Eriksen_Flanker_Analysis.ipynb                 # Complete Google Colab / Jupyter analysis pipeline
+├── anonymized_clean_trials.csv                    # Trial-level dataset (850 trimmed correct trials, P01–P11)
+├── anonymized_participant_summary_complete.csv    # Participant-level summary means, error rates & IES
+├── figures/
+│   ├── Figure0_Recruitment_Funnel.png             # Device breakdown (N=105) & cleaning funnel
+│   ├── Figure1_Congruency_Slope.png               # Within-subject paired slope plot
+│   ├── Figure2_Vincentized_Quantiles.png          # Vincentized RT quantile curves (10th–90th percentiles)
+│   ├── Figure3_LMM_Residual_Diagnostics.png       # Log-RT LMM residuals vs. fitted & Normal Q-Q plot
+│   └── Figure4_Speed_Accuracy.png                 # Speed–accuracy bivariate regression plot
+└── README.md
+```
+
+---
+
+## 5. Tech Stack
+* **Experiment Deployment:** PsyToolkit
+* **Data Processing & Statistics:** Python 3 (`numpy`, `pandas`, `scipy.stats`, `statsmodels`)
+* **Visualization:** `matplotlib`, `seaborn`
+
+---
+
+## 6. Author & Acknowledgment
+* **Author:** Ahana Chanda — B.A. (Hons.) English (Minor: Statistics), Visva-Bharati University
+* **Acknowledgment:** Thanks to Dr. Debashis Chatterjee (Department of Statistics, Visva-Bharati University) for valuable methodological feedback on mixed-effects modeling, residual diagnostics, and data-cleaning sensitivity analyses.
 
 ---
 
